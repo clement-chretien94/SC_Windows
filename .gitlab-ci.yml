@@ -6,7 +6,7 @@ build_zip_win:
   image: public.ecr.aws/docker/library/node:lts-trixie-slim
   script:
     # Installation de zip et wget
-    - apt-get update && apt-get install -y zip wget git unzip
+    - apt-get update && apt-get install -y zip wget git unzip curl
     # Clone du projet backend avec access token
     - git clone https://ci:$GITLAB_ACCESS_TOKEN@git.unistra.fr/stras_code/sc_back.git backend
     - cd backend
