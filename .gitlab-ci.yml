@@ -22,7 +22,7 @@ build_zip_win:
 
     # Téléchargement de Node.js portable pour Windows
     - wget https://nodejs.org/dist/v20.11.0/node-v20.11.0-win-x64.zip -O nodejs.zip
-    - unzip nodejs.zip -d backend/
+    - unzip -qq nodejs.zip -d backend/
     - mv backend/node-v20.11.0-win-x64 backend/nodejs
 
     - cd backend
@@ -55,7 +55,7 @@ build_zip_win:
     - cp -r backend/* strasevent/
     - cp -r front/dist strasevent/client
     # Création du zip final
-    - zip -r strasevent_win_package.zip strasevent/*
+    - zip -qq -r strasevent_win_package.zip strasevent/*
 
     # install awscli
     - curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
