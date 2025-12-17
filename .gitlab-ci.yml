@@ -21,9 +21,9 @@ build_zip_win:
     - cd ../
 
     # Téléchargement de Node.js portable pour Windows
-    - wget https://nodejs.org/dist/v20.11.0/node-v20.11.0-win-x64.zip -O nodejs.zip
+    - wget https://nodejs.org/dist/v24.12.0/node-v24.12.0-linux-x64.tar.xz -O nodejs.zip
     - unzip -qq nodejs.zip -d backend/
-    - mv backend/node-v20.11.0-win-x64 backend/nodejs
+    - mv backend/node-v24.12.0-linux-x64 backend/nodejs
 
     - cd backend
     # Installation des dépendances pour Windows
