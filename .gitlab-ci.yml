@@ -52,7 +52,7 @@ build_zip_win:
     - cd ../
     # Préparation du dossier final
     - mkdir -p strasevent
-    - cp -r back/* strasevent/
+    - cp -r backend/* strasevent/
     - cp -r front/dist strasevent/client
     # Création du zip final
     - zip -r strasevent_win_package.zip strasevent/*
