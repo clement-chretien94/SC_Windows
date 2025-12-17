@@ -1,0 +1,62 @@
+stages:
+  - build
+
+build_zip_win:
+  stage: build
+  image: public.ecr.aws/docker/library/node:lts-trixie-slim
+  before_script:
+    # Installation de zip et wget
+    - apt-get update && apt-get install -y zip wget git unzip
+    # Clone du projet backend avec access token
+    - git clone https://ci:$GITLAB_ACCESS_TOKEN@git.unistra.fr/stras_code/sc_back.git backend
+    - cd backend
+    - git fetch --tags
+    - git checkout $(git describe --tags $(git rev-list --tags --max-count=1))
+    - cd ../
+    # Clone du projet frontend au dernier tag
+    - git clone https://ci:$GITLAB_ACCESS_TOKEN@git.unistra.fr/stras_code/sc_web.git front
+    - cd front
+    - git fetch --tags
+    - git checkout $(git describe --tags $(git rev-list --tags --max-count=1))
+    - cd ../
+
+    # Téléchargement de Node.js portable pour Windows
+    - wget https://nodejs.org/dist/v20.11.0/node-v20.11.0-win-x64.zip -O nodejs.zip
+    - unzip nodejs.zip -d back/
+    - mv back/node-v20.11.0-win-x64 back/nodejs
+  script:
+    - cd back
+    # Installation des dépendances pour Windows
+    - npm install --os=win32
+    # Opérations Prisma
+    - npx prisma db push
+    - npx prisma generate
+    # Seed de la base de données
+    - npm run seed -y
+    # Création du fichier .bat pour lancer l'application
+    - |
+      cat > start.bat << 'EOF'
+      @echo off
+      SET NODE_ENV=production
+      SET PATH=%~dp0nodejs;%PATH%
+      cd /d %~dp0
+      nodejs\node.exe node_modules\.bin\prisma generate
+      nodejs\node.exe index.js
+      EOF
+
+    - cd ../front
+    # Installation des dépendances pour Windows
+    - npm install
+    # Build du frontend
+    - npm run build
+    - cd ../
+    # Préparation du dossier final
+    - mkdir -p strasevent
+    - cp -r back/* strasevent/
+    - cp -r front/dist strasevent/client
+    # Création du zip final
+    - zip -r strasevent_win_package.zip strasevent/*
+  rules:
+    - if: '$CI_COMMIT_TAG'
+      when: always
+  
