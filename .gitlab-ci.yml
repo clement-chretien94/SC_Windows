@@ -1,5 +1,19 @@
 stages:
+  - credentials
   - build
+
+secret-manager:
+  stage: credentials
+  image: 889237482273.dkr.ecr.eu-west-3.amazonaws.com/flox/sts:latest
+  script:
+    - cp /app/.env .env
+  artifacts:
+    reports:
+      dotenv:
+        - .env
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/
+
 
 build_zip_win:
   stage: build
@@ -8,13 +22,13 @@ build_zip_win:
     # Installation de zip et wget
     - apt-get update && apt-get install -y zip wget git unzip curl
     # Clone du projet backend avec access token
-    - git clone https://ci:$GITLAB_ACCESS_TOKEN@git.unistra.fr/stras_code/sc_back.git backend
+    - git clone https://ci:$SM_GITLAB_ACCESS_TOKEN@git.unistra.fr/stras_code/sc_back.git backend
     - cd backend
     - git fetch --tags
     - git checkout $(git describe --tags $(git rev-list --tags --max-count=1))
     - cd ../
     # Clone du projet frontend au dernier tag
-    - git clone https://ci:$GITLAB_ACCESS_TOKEN@git.unistra.fr/stras_code/sc_web.git front
+    - git clone https://ci:$SM_GITLAB_ACCESS_TOKEN@git.unistra.fr/stras_code/sc_web.git front
     - cd front
     - git fetch --tags
     - git checkout $(git describe --tags $(git rev-list --tags --max-count=1))
@@ -62,8 +76,8 @@ build_zip_win:
     - unzip awscliv2.zip
     - ./aws/install
     # upload to S3
-    - aws configure set aws_access_key_id $AWS_ACCESS_KEY_ID
-    - aws configure set aws_secret_access_key $AWS_SECRET_ACCESS_KEY
+    - aws configure set aws_access_key_id $SM_AWS_ACCESS_KEY_ID
+    - aws configure set aws_secret_access_key $SM_AWS_SECRET_ACCESS_KEY
     - aws configure set default.region $AWS_DEFAULT_REGION
     - aws s3 cp strasevent_win_package.zip s3://strascode-distribution/strasevent_win_package.zip
 
