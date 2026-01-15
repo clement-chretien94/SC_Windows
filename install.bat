@@ -3,20 +3,12 @@ setlocal enabledelayedexpansion
 
 :: ===== CONFIGURATION =====
 set "download_url=https://strascode-distribution.s3.eu-west-3.amazonaws.com/strasevent_win_package.zip"  :: URL du .zip à télécharger
-set "install_dir=%ProgramFiles%\StrasEvent"              :: Dossier d'installation
+set "install_dir=%LOCALAPPDATA%\StrasEvent"              :: Dossier d'installation (accessible sans droits admin)
 set "zip_file=%temp%\temp_strasevent.zip"                :: Fichier temporaire
 set "shortcut_name=StrasEvent"                           :: Nom des raccourcis
 set "nodejs_dir=%install_dir%\strasevent\nodejs"    :: Dossier Node.js extrait
 set "app_dir=%install_dir%\strasevent"              :: Dossier de l'application
 :: ==========================
-
-:: Vérification des droits admin (nécessaire pour %ProgramFiles%)
-net session >nul 2>&1
-if %errorLevel% neq 0 (
-    echo Ce script nécessite les droits administrateur.
-    pause
-    exit /b 1
-)
 
 :: Création du dossier d'installation
 if not exist "%install_dir%" mkdir "%install_dir%"
