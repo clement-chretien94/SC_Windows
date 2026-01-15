@@ -75,6 +75,32 @@ if %errorLevel% neq 0 (
     exit /b 1
 )
 
+:: ===== Génération base de données =====
+echo [3/4] Initialisation de la base de données...
+cd /d "%app_dir%"
+set "npx_cmd=%nodejs_dir%\npx.cmd"
+if not exist "%npx_cmd%" (
+    echo Erreur : npx.cmd introuvable dans %nodejs_dir%.
+    pause
+    exit /b 1
+)
+
+echo Exécution de : "%npx_cmd% prisma generate"
+call "%npx_cmd%" prisma generate
+if %errorLevel% neq 0 (
+    echo Erreur : La génération Prisma a échoué.
+    pause
+    exit /b 1
+)
+
+echo Exécution de : "%npx_cmd% prisma db push"
+call "%npx_cmd%" prisma db push
+if %errorLevel% neq 0 (
+    echo Erreur : La génération Prisma a échoué.
+    pause
+    exit /b 1
+)
+
 :: ===== CRÉATION DES RACCOURCIS =====
 echo [4/4] Création des raccourcis...
 set "desktop=%USERPROFILE%\Desktop\%shortcut_name%.lnk"
