@@ -15,11 +15,7 @@ if not exist "%install_dir%" mkdir "%install_dir%"
 
 :: ===== TÉLÉCHARGEMENT =====
 echo [1/4] Téléchargement du fichier...
-if exist "bitsadmin.exe" (
-    bitsadmin /transfer "DownloadStrasEvent" /download /priority normal "%download_url%" "%zip_file%"
-) else (
-    powershell -command "(New-Object Net.WebClient).DownloadFile('%download_url%', '%zip_file%')"
-)
+powershell -command "Start-BitsTransfer -Source '%download_url%' -Destination '%zip_file%' -DisplayName 'Téléchargement StrasEvent' -Description 'Téléchargement en cours...'"
 
 if not exist "%zip_file%" (
     echo Erreur : Téléchargement échoué.
@@ -41,11 +37,7 @@ if not defined sevenzip (
     set "sevenzip_portable=%temp%\7za.exe"
     set "sevenzip_url=https://www.7-zip.org/a/7zr.exe"
     
-    if exist "bitsadmin.exe" (
-        bitsadmin /transfer "Download7Zip" /download /priority high "!sevenzip_url!" "!sevenzip_portable!"
-    ) else (
-        powershell -command "(New-Object Net.WebClient).DownloadFile('!sevenzip_url!', '!sevenzip_portable!')"
-    )
+    powershell -command "Start-BitsTransfer -Source '!sevenzip_url!' -Destination '!sevenzip_portable!' -DisplayName 'Téléchargement 7-Zip' -Description 'Version portable'"
     
     if exist "!sevenzip_portable!" (
         set "sevenzip=!sevenzip_portable!"
