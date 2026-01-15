@@ -1,13 +1,16 @@
 @echo off
 setlocal enabledelayedexpansion
 
-:: Configuration
-set "download_url=https://strascode-distribution.s3.eu-west-3.amazonaws.com/strasevent_win_package.zip"  :: Remplacez par l'URL du fichier .zip
-set "install_dir=%ProgramFiles%\StrasEvent"         :: Dossier d'installation (modifiable)
-set "zip_file=%temp%\temp_install.zip"                    :: Fichier temporaire pour le téléchargement
-set "shortcut_name=StrasEvent"                      :: Nom des raccourcis
+:: ===== CONFIGURATION =====
+set "download_url=https://exemple.com/votre_fichier.zip"  :: URL du .zip à télécharger
+set "install_dir=%ProgramFiles%\StrasEvent"              :: Dossier d'installation
+set "zip_file=%temp%\temp_strasevent.zip"                :: Fichier temporaire
+set "shortcut_name=StrasEvent"                           :: Nom des raccourcis
+set "nodejs_dir=%install_dir%\nodejs"                    :: Dossier Node.js extrait
+set "app_dir=%install_dir%\strasevent"                   :: Dossier de l'application
+:: ==========================
 
-:: Vérification des droits admin (nécessaire pour écrire dans Program Files)
+:: Vérification des droits admin (nécessaire pour %ProgramFiles%)
 net session >nul 2>&1
 if %errorLevel% neq 0 (
     echo Ce script nécessite les droits administrateur.
@@ -16,49 +19,77 @@ if %errorLevel% neq 0 (
 )
 
 :: Création du dossier d'installation
-if not exist "%install_dir%" (
-    mkdir "%install_dir%"
-)
+if not exist "%install_dir%" mkdir "%install_dir%"
 
-:: Téléchargement du fichier .zip (utilise bitsadmin ou powershell)
-echo Téléchargement du fichier...
+:: ===== TÉLÉCHARGEMENT =====
+echo [1/4] Téléchargement du fichier...
 if exist "bitsadmin.exe" (
-    bitsadmin /transfer "DownloadApp" /download /priority normal "%download_url%" "%zip_file%"
+    bitsadmin /transfer "DownloadStrasEvent" /download /priority normal "%download_url%" "%zip_file%"
 ) else (
     powershell -command "(New-Object Net.WebClient).DownloadFile('%download_url%', '%zip_file%')"
 )
 
 if not exist "%zip_file%" (
-    echo Échec du téléchargement.
+    echo Erreur : Téléchargement échoué.
     pause
     exit /b 1
 )
 
-:: Décompression du .zip (utilise PowerShell car Windows natif ne gère pas bien les .zip en batch)
-echo Décompression du fichier...
+:: ===== EXTRACTION =====
+echo [2/4] Extraction du fichier...
 powershell -command "Expand-Archive -Path '%zip_file%' -DestinationPath '%install_dir%' -Force"
 
-:: Vérification que start.bat existe
-if not exist "%install_dir%\start.bat" (
-    echo Fichier start.bat introuvable dans l'archive.
+:: Vérification des dossiers extraits
+if not exist "%nodejs_dir%" (
+    echo Erreur : Le dossier "nodejs" est manquant dans l'archive.
+    pause
+    exit /b 1
+)
+if not exist "%app_dir%" (
+    echo Erreur : Le dossier "strasevent" est manquant dans l'archive.
+    pause
+    exit /b 1
+)
+if not exist "%app_dir%\start.bat" (
+    echo Erreur : Le fichier "start.bat" est introuvable dans strasevent\.
     pause
     exit /b 1
 )
 
-:: Création des raccourcis
-echo Création des raccourcis...
+:: ===== INSTALLATION DES DÉPENDANCES NPM =====
+echo [3/4] Installation des dépendances npm...
+cd /d "%app_dir%"
+set "npm_cmd=%nodejs_dir%\npm.cmd"
+if not exist "%npm_cmd%" (
+    echo Erreur : npm.cmd introuvable dans %nodejs_dir%.
+    pause
+    exit /b 1
+)
 
-:: Raccourci sur le bureau
+:: Exécution de npm install avec le Node.js local
+echo Exécution de : "%npm_cmd% install"
+call "%npm_cmd%" install
+if %errorLevel% neq 0 (
+    echo Erreur : L'installation npm a échoué.
+    pause
+    exit /b 1
+)
+
+:: ===== CRÉATION DES RACCOURCIS =====
+echo [4/4] Création des raccourcis...
 set "desktop=%USERPROFILE%\Desktop\%shortcut_name%.lnk"
 set "start_menu=%APPDATA%\Microsoft\Windows\Start Menu\Programs\%shortcut_name%.lnk"
 
-:: Utilisation de PowerShell pour créer les raccourcis
-powershell -command "$WshShell = New-Object -ComObject WScript.Shell; $Shortcut = $WshShell.CreateShortcut('%desktop%'); $Shortcut.TargetPath = '%install_dir%\start.bat'; $Shortcut.WorkingDirectory = '%install_dir%'; $Shortcut.Save()"
-powershell -command "$WshShell = New-Object -ComObject WScript.Shell; $Shortcut = $WshShell.CreateShortcut('%start_menu%'); $Shortcut.TargetPath = '%install_dir%\start.bat'; $Shortcut.WorkingDirectory = '%install_dir%'; $Shortcut.Save()"
+:: Raccourci sur le bureau
+powershell -command "$WshShell = New-Object -ComObject WScript.Shell; $Shortcut = $WshShell.CreateShortcut('%desktop%'); $Shortcut.TargetPath = '%app_dir%\start.bat'; $Shortcut.WorkingDirectory = '%app_dir%'; $Shortcut.Save()"
 
-:: Nettoyage du fichier temporaire
+:: Raccourci dans le menu Démarrer
+powershell -command "$WshShell = New-Object -ComObject WScript.Shell; $Shortcut = $WshShell.CreateShortcut('%start_menu%'); $Shortcut.TargetPath = '%app_dir%\start.bat'; $Shortcut.WorkingDirectory = '%app_dir%'; $Shortcut.Save()"
+
+:: Nettoyage
 del "%zip_file%" >nul 2>&1
 
-echo Installation terminée avec succès !
-echo Vous pouvez maintenant lancer l'application depuis le bureau ou le menu Démarrer.
+echo ===== INSTALLATION TERMINÉE =====
+echo - L'application est installée dans : %app_dir%
+echo - Un raccourci a été créé sur le bureau et dans le menu Démarrer.
 pause
