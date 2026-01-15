@@ -14,7 +14,7 @@ set "app_dir=%install_dir%\strasevent"              :: Dossier de l'application
 if not exist "%install_dir%" mkdir "%install_dir%"
 
 :: ===== TÉLÉCHARGEMENT =====
-echo [1/4] Téléchargement du fichier...
+echo [1/5] Downloading distributable...
 curl -L --progress-bar -o "%zip_file%" "%download_url%"
 
 if not exist "%zip_file%" (
@@ -24,7 +24,7 @@ if not exist "%zip_file%" (
 )
 
 :: ===== EXTRACTION =====
-echo [2/4] Extraction du fichier...
+echo [2/5] Extracting distributable...
 
 :: Recherche de 7-Zip installé
 set "sevenzip="
@@ -72,7 +72,7 @@ if not exist "%app_dir%\start.bat" (
 )
 
 :: ===== INSTALLATION DES DÉPENDANCES NPM =====
-echo [3/4] Installation des dépendances npm...
+echo [3/5] Installing dependencies...
 cd /d "%app_dir%"
 set "npm_cmd=%nodejs_dir%\npm.cmd"
 if not exist "%npm_cmd%" (
@@ -82,8 +82,7 @@ if not exist "%npm_cmd%" (
 )
 
 :: Exécution de npm install avec le Node.js local
-echo Exécution de : "%npm_cmd% install"
-call "%npm_cmd%" install
+call "%npm_cmd%" install --no-audit --no-fund
 if %errorLevel% neq 0 (
     echo Erreur : L'installation npm a échoué.
     pause
@@ -91,7 +90,7 @@ if %errorLevel% neq 0 (
 )
 
 :: ===== Génération base de données =====
-echo [3/4] Initialisation de la base de données...
+echo [4/5] Initializing database...
 cd /d "%app_dir%"
 set "npx_cmd=%nodejs_dir%\npx.cmd"
 if not exist "%npx_cmd%" (
@@ -117,7 +116,7 @@ if %errorLevel% neq 0 (
 )
 
 :: ===== CRÉATION DES RACCOURCIS =====
-echo [4/4] Création des raccourcis...
+echo [5/5] Creating shortcuts...
 
 :: Création d'un fichier VBScript pour lancer l'application sans fenêtre
 set "vbs_launcher=%app_dir%\start_hidden.vbs"
@@ -130,15 +129,14 @@ set "desktop=%USERPROFILE%\Desktop\%shortcut_name%.lnk"
 set "start_menu=%APPDATA%\Microsoft\Windows\Start Menu\Programs\%shortcut_name%.lnk"
 
 :: Raccourci sur le bureau pointant vers le VBScript
-powershell -command "$WshShell = New-Object -ComObject WScript.Shell; $Shortcut = $WshShell.CreateShortcut('%desktop%'); $Shortcut.TargetPath = '%vbs_launcher%'; $Shortcut.WorkingDirectory = '%app_dir%'; $Shortcut.Save()"
+powershell -command "$WshShell = New-Object -ComObject WScript.Shell; $Shortcut = $WshShell.CreateShortcut('%desktop%'); $Shortcut.TargetPath = '%vbs_launcher%'; $Shortcut.WorkingDirectory = '%app_dir%'; $Shortcut.IconLocation = '%app_dir%\icon.ico'; $Shortcut.Save()"
 
 :: Raccourci dans le menu Démarrer pointant vers le VBScript
-powershell -command "$WshShell = New-Object -ComObject WScript.Shell; $Shortcut = $WshShell.CreateShortcut('%start_menu%'); $Shortcut.TargetPath = '%vbs_launcher%'; $Shortcut.WorkingDirectory = '%app_dir%'; $Shortcut.Save()"
+powershell -command "$WshShell = New-Object -ComObject WScript.Shell; $Shortcut = $WshShell.CreateShortcut('%start_menu%'); $Shortcut.TargetPath = '%vbs_launcher%'; $Shortcut.WorkingDirectory = '%app_dir%'; $Shortcut.IconLocation = '%app_dir%\icon.ico'; $Shortcut.Save()"
 
 :: Nettoyage
 del "%zip_file%" >nul 2>&1
 
-echo ===== INSTALLATION TERMINÉE =====
-echo - L'application est installée dans : %app_dir%
-echo - Un raccourci a été créé sur le bureau et dans le menu Démarrer.
+echo [-/-] Installation finished successfully!
+echo Press any key to exit...
 pause
