@@ -118,14 +118,22 @@ if %errorLevel% neq 0 (
 
 :: ===== CRÉATION DES RACCOURCIS =====
 echo [4/4] Création des raccourcis...
+
+:: Création d'un fichier VBScript pour lancer l'application sans fenêtre
+set "vbs_launcher=%app_dir%\start_hidden.vbs"
+(
+echo Set WshShell = CreateObject^("WScript.Shell"^)
+echo WshShell.Run """%app_dir%\start.bat""", 0, False
+) > "%vbs_launcher%"
+
 set "desktop=%USERPROFILE%\Desktop\%shortcut_name%.lnk"
 set "start_menu=%APPDATA%\Microsoft\Windows\Start Menu\Programs\%shortcut_name%.lnk"
 
-:: Raccourci sur le bureau
-powershell -command "$WshShell = New-Object -ComObject WScript.Shell; $Shortcut = $WshShell.CreateShortcut('%desktop%'); $Shortcut.TargetPath = '%app_dir%\start.bat'; $Shortcut.WorkingDirectory = '%app_dir%'; $Shortcut.Save()"
+:: Raccourci sur le bureau pointant vers le VBScript
+powershell -command "$WshShell = New-Object -ComObject WScript.Shell; $Shortcut = $WshShell.CreateShortcut('%desktop%'); $Shortcut.TargetPath = '%vbs_launcher%'; $Shortcut.WorkingDirectory = '%app_dir%'; $Shortcut.Save()"
 
-:: Raccourci dans le menu Démarrer
-powershell -command "$WshShell = New-Object -ComObject WScript.Shell; $Shortcut = $WshShell.CreateShortcut('%start_menu%'); $Shortcut.TargetPath = '%app_dir%\start.bat'; $Shortcut.WorkingDirectory = '%app_dir%'; $Shortcut.Save()"
+:: Raccourci dans le menu Démarrer pointant vers le VBScript
+powershell -command "$WshShell = New-Object -ComObject WScript.Shell; $Shortcut = $WshShell.CreateShortcut('%start_menu%'); $Shortcut.TargetPath = '%vbs_launcher%'; $Shortcut.WorkingDirectory = '%app_dir%'; $Shortcut.Save()"
 
 :: Nettoyage
 del "%zip_file%" >nul 2>&1
