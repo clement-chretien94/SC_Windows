@@ -6,8 +6,8 @@ set "download_url=https://strascode-distribution.s3.eu-west-3.amazonaws.com/stra
 set "install_dir=%ProgramFiles%\StrasEvent"              :: Dossier d'installation
 set "zip_file=%temp%\temp_strasevent.zip"                :: Fichier temporaire
 set "shortcut_name=StrasEvent"                           :: Nom des raccourcis
-set "nodejs_dir=%install_dir%\nodejs"                    :: Dossier Node.js extrait
-set "app_dir=%install_dir%\strasevent"                   :: Dossier de l'application
+set "nodejs_dir=%install_dir%\strasevent\nodejs"    :: Dossier Node.js extrait
+set "app_dir=%install_dir%\strasevent"              :: Dossier de l'application
 :: ==========================
 
 :: Vérification des droits admin (nécessaire pour %ProgramFiles%)
