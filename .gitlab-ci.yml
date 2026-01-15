@@ -49,7 +49,10 @@ build_zip_win:
       EOF
 
     - cd ../front
-    # Installation des dépendances pour Windows
+    
+    - echo "export const hereApiKey = \"$SM_HERE_API_KEY\";" > apiKey.js
+    - echo 'export const baseUrl = "";' > apiUrl.js
+
     - npm install
     # Build du frontend
     - npm run build
