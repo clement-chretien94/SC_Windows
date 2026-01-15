@@ -16,7 +16,9 @@ secret-manager:
 
 upload_installer:
   stage: build
-  image: public.ecr.aws/aws-cli/aws-cli:latest
+  image:
+    name: public.ecr.aws/aws-cli/aws-cli:latest
+    entrypoint: ["/bin/sh", "-c"]
   script:
     # upload to S3
     - aws configure set aws_access_key_id $SM_AWS_ACCESS_KEY_ID
