@@ -37,7 +37,38 @@ if not exist "%zip_file%" (
 
 :: ===== EXTRACTION =====
 echo [2/4] Extraction du fichier...
-powershell -command "Expand-Archive -Path '%zip_file%' -DestinationPath '%install_dir%' -Force"
+
+:: Recherche de 7-Zip installé
+set "sevenzip="
+if exist "%ProgramFiles%\7-Zip\7z.exe" set "sevenzip=%ProgramFiles%\7-Zip\7z.exe"
+if exist "%ProgramFiles(x86)%\7-Zip\7z.exe" set "sevenzip=%ProgramFiles(x86)%\7-Zip\7z.exe"
+
+:: Si 7-Zip n'est pas trouvé, télécharger la version portable
+if not defined sevenzip (
+    echo 7-Zip non trouvé, téléchargement de la version portable...
+    set "sevenzip_portable=%temp%\7za.exe"
+    set "sevenzip_url=https://www.7-zip.org/a/7zr.exe"
+    
+    if exist "bitsadmin.exe" (
+        bitsadmin /transfer "Download7Zip" /download /priority high "!sevenzip_url!" "!sevenzip_portable!"
+    ) else (
+        powershell -command "(New-Object Net.WebClient).DownloadFile('!sevenzip_url!', '!sevenzip_portable!')"
+    )
+    
+    if exist "!sevenzip_portable!" (
+        set "sevenzip=!sevenzip_portable!"
+        echo Version portable de 7-Zip téléchargée.
+    )
+)
+
+:: Extraction avec 7-Zip ou PowerShell en fallback
+if defined sevenzip (
+    echo Extraction avec 7-Zip...
+    "%sevenzip%" x "%zip_file%" -o"%install_dir%" -aoa -y
+) else (
+    echo Utilisation de PowerShell pour l'extraction...
+    powershell -command "Expand-Archive -Path '%zip_file%' -DestinationPath '%install_dir%' -Force"
+)
 
 :: Vérification des dossiers extraits
 if not exist "%nodejs_dir%" (
