@@ -14,6 +14,17 @@ secret-manager:
   rules:
     - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/
 
+upload_installer:
+  stage: build
+  image: public.ecr.aws/aws-cli/aws-cli:latest
+  script:
+    # upload to S3
+    - aws configure set aws_access_key_id $SM_AWS_ACCESS_KEY_ID
+    - aws configure set aws_secret_access_key $SM_AWS_SECRET_ACCESS_KEY
+    - aws configure set default.region $AWS_DEFAULT_REGION
+    - aws s3 cp install.bat s3://strascode-distribution/strasevent_installer.bat
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/
 
 build_zip_win:
   stage: build
