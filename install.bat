@@ -15,7 +15,7 @@ if not exist "%install_dir%" mkdir "%install_dir%"
 
 :: ===== TÉLÉCHARGEMENT =====
 echo [1/4] Téléchargement du fichier...
-powershell -command "Start-BitsTransfer -Source '%download_url%' -Destination '%zip_file%' -DisplayName 'Téléchargement StrasEvent' -Description 'Téléchargement en cours...'"
+curl -L --progress-bar -o "%zip_file%" "%download_url%"
 
 if not exist "%zip_file%" (
     echo Erreur : Téléchargement échoué.
@@ -37,7 +37,7 @@ if not defined sevenzip (
     set "sevenzip_portable=%temp%\7za.exe"
     set "sevenzip_url=https://www.7-zip.org/a/7zr.exe"
     
-    powershell -command "Start-BitsTransfer -Source '!sevenzip_url!' -Destination '!sevenzip_portable!' -DisplayName 'Téléchargement 7-Zip' -Description 'Version portable'"
+    curl -L --progress-bar -o "!sevenzip_portable!" "!sevenzip_url!"
     
     if exist "!sevenzip_portable!" (
         set "sevenzip=!sevenzip_portable!"
