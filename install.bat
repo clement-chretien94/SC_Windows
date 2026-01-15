@@ -2,7 +2,7 @@
 setlocal enabledelayedexpansion
 
 :: ===== CONFIGURATION =====
-set "download_url=https://exemple.com/votre_fichier.zip"  :: URL du .zip à télécharger
+set "download_url=https://strascode-distribution.s3.eu-west-3.amazonaws.com/strasevent_win_package.zip"  :: URL du .zip à télécharger
 set "install_dir=%ProgramFiles%\StrasEvent"              :: Dossier d'installation
 set "zip_file=%temp%\temp_strasevent.zip"                :: Fichier temporaire
 set "shortcut_name=StrasEvent"                           :: Nom des raccourcis
